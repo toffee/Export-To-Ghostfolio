@@ -78,10 +78,6 @@ export class IbkrConverter extends AbstractConverter {
 
                 console.log("[i] Read CSV file. Start processing..");
                 const result: GhostfolioExport = {
-                    meta: {
-                        date: new Date(),
-                        version: "v0"
-                    },
                     activities: []
                 }
 

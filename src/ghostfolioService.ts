@@ -128,17 +128,32 @@ export default class GhostfolioService {
 
         return response.activities.length;
     }
-
-    private async authenticate(refresh: boolean = false): Promise<void> {
+	
+	private async authenticate(refresh: boolean = false): Promise<void> {
 
         // Only get bearer when it isn't set or has to be refreshed.
         if (!this.cachedBearerToken || refresh) {
 
             // Retrieve bearer token for authentication.
-            const bearerResponse = await fetch(`${process.env.GHOSTFOLIO_URL}/api/v1/auth/anonymous/${process.env.GHOSTFOLIO_SECRET}`);
+            const bearerResponse = await fetch(`${process.env.GHOSTFOLIO_URL}/api/v1/auth/anonymous`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    accessToken: process.env.GHOSTFOLIO_SECRET
+                })
+            });
+
+            if (!bearerResponse.ok) {
+                const errorText = await bearerResponse.text();
+                throw new Error(`Authentication failed (${bearerResponse.status}): ${errorText}`);
+            }
+
             const bearer = await bearerResponse.json();
             this.cachedBearerToken = bearer.authToken;
             return;
         }
     }
+	
 }

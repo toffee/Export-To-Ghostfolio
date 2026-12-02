@@ -110,10 +110,6 @@ export class XtbConverter extends AbstractConverter {
 
                 console.log("[i] Read CSV file. Start processing..");
                 const result: GhostfolioExport = {
-                    meta: {
-                        date: new Date(),
-                        version: "v0"
-                    },
                     activities: []
                 }
 
@@ -174,12 +170,15 @@ export class XtbConverter extends AbstractConverter {
                         bar1.increment();
                         continue;
                     }
+					
+					const match = record.comment.match(
+						/(?:OPEN|CLOSE) BUY (?:[A-Z0-9._-]+\s+)?([0-9]+(?:\.[0-9]+)?(?:\/[0-9]+(?:\.[0-9]+)?)?) @ ([0-9]+(?:\.[0-9]+)?)|(?:[A-Z\. ]+) ([0-9]+(?:\.[0-9]+)?)/
+					);
 
-                    const match = record.comment.match(/(?:OPEN|CLOSE) BUY ([0-9]+(?:\.[0-9]+)?(?:\/[0-9]+(?:\.[0-9]+)?)?) @ ([0-9]+(?:\.[0-9]+)?)|(?:[A-Z\. ]+) ([0-9]+(?:\.[0-9]+)?)/)
-
-                    let quantity = parseFloat(match[1]?.split("/")[0]);
-                    let unitPrice = parseFloat(match[2]);
-                    const dividendPerShare = parseFloat(match[3]);
+					let quantity = parseFloat(match[1]?.split("/")[0]);
+					let unitPrice = parseFloat(match[2]);
+					const dividendPerShare = parseFloat(match[3]);
+					
 
                     // By default, there is no expected currency.
                     let expectedCurrency = null;
